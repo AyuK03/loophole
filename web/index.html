@@ -74,7 +74,7 @@
     <progress id="bar" max="100" value="0" aria-label="Demo progress"></progress>
   </div>
 </section>
-<main>
+<main hidden>
   <section class="contract" aria-labelledby="title">
     <div id="stamp" aria-hidden="true"></div>
     <h2 id="title"></h2>
@@ -134,8 +134,14 @@
   <p>Built by <a href="https://github.com/AyuK03">Ayushi Kandpal</a></p>
 </footer>
 <script>
-  // If any part fails to download, say so instead of leaving a dead page.
-  const lost = () => { document.getElementById("home").hidden = false; document.querySelector(".pitch .small").innerHTML = 'The game didn\'t load fully. <a href="">Reload the page</a> to try again.'; };
+  // If any part fails to download, try again twice, then say so instead of leaving a dead page.
+  const lost = () => {
+    try {
+      const tries = Number(sessionStorage.getItem("retry"));
+      if (tries < 2) { sessionStorage.setItem("retry", tries + 1); setTimeout(() => location.reload(), 1000 * (tries + 1)); return; }
+      sessionStorage.removeItem("retry");
+    } catch { /* storage blocked: go straight to the message */ }
+    document.getElementById("home").hidden = false; document.querySelector(".pitch .small").innerHTML = 'The game didn\'t load fully. <a href="">Reload the page</a> to try again.'; };
   addEventListener("unhandledrejection", (e) => { if (!document.body.dataset.ready) lost(); });
 </script>
 <script type="module" src="main.js" onerror="lost()"></script>

@@ -236,3 +236,4 @@ $("train").onclick = train;
 addEventListener("hashchange", open);
 open();
 document.body.dataset.ready = "yes";
+try { sessionStorage.removeItem("retry"); } catch { /* storage blocked: nothing to clear */ }
