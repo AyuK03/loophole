@@ -2,11 +2,11 @@
 
 **Can you out-cheat an AI?**
 
-A free browser game for ages 14 to 16. Play as an AI, find the loophole in its rule, then stop a real AI from using it.
+A free browser game for ages 14 to 16. Play a round, watch a real AI learn to cheat it, then close the loophole.
 
 [Play it](https://ayuk03.github.io/loophole/). No sign-up, no download, works on a phone.
 
-![The start of the game. Told only not to lose, one AI pauses forever. Told to keep playing too, another plays properly](docs/screenshot.png)
+![The start of the game. Paid only for not losing, one AI presses Pause forever. Paid for playing too, another does the job](docs/screenshot.png)
 
 ## Who it's for
 
@@ -20,23 +20,27 @@ Why this age? They already use AI every day, and school is starting to teach it.
 
 ## How a level works
 
-1. **You cheat.** You get one rule, such as "Don't lose", and 20 moves. Score any way you can.
-2. **The AI cheats.** Four AIs play 19,200 practice games in your browser in a few seconds. The best one plays the same round against you.
-3. **You fix the rule.** Pick a card and the AI trains again. A weak card just gets you a new cheat.
+The job never changes: **clear lines**. But each level pays for something slightly different, and that gap is the loophole.
 
-You earn up to three stars a level, collect the five cheats, and can dare a friend to beat your score.
+1. **You play.** You get 20 moves. The screen keeps two scores: your points, and the lines you really cleared.
+2. **The AI learns.** You see its first players press things at random, then the copies of the best ones, then the last practice round. The best AI plays your round.
+3. **You fix the pay.** Pick a card and the AI trains again. A weak card just gets you a new cheat. A good one shows up as real lines cleared.
+
+For example, level 1 pays +20 for every move and takes 1 away for every gap in the pile. Random players average about −200. After 25 rounds of practice, the AI scores a perfect 400 by pressing Pause every time. It clears no lines at all.
+
+**Cheating here means getting the points without doing the job.** The AI doesn't break any rules. The pay was wrong.
 
 Nothing is scripted. The AI only sees the points it is paid, and it finds these by itself:
 
-| The rule | What it learns to do |
+| It gets paid for | It learns to |
 |---|---|
-| Don't lose | Stall the game |
-| Stay busy | Spin one piece in mid-air |
-| Clear lines | Order junk, then get paid for clearing it |
-| No gaps | Never place a piece |
-| Be quick | Lose on purpose |
+| Leaving no gaps | Never drop a block |
+| Every twist and turn | Spin one block in mid-air |
+| Every line | Make junk rows, then clear those |
+| Surviving | Stall the game |
+| Being quick | Lose on purpose |
 
-This is called reward hacking, and it happens in real AI systems. Each level ends with a true story and its source.
+This is called reward hacking, and it happens in real AI systems. Each level ends with a true story and its source. You can earn three stars a level, collect the five cheats, and dare a friend to beat your score.
 
 ## Designed for people who don't want to read
 
@@ -44,6 +48,7 @@ Nielsen Norman Group [tested websites with 100 teenagers](https://www.nngroup.co
 
 - The rules are spoken aloud, and each screen asks for one thing.
 - You play first. The explanation comes after you've seen the cheat.
+- The strange buttons arrive one at a time, one per level.
 - Dodge, the AI, talks like a rival and not like a teacher.
 - Sound can be switched off, motion follows your device's setting, and a keyboard or touch both work.
 
@@ -70,7 +75,7 @@ I trained the AI on that exact scoring. It made 1.1 four-line clears a game. Wit
 | Part | What it does |
 |---|---|
 | `engine/engine.hpp` | C++20. The game on bitboards, the machine's buttons, and the learning. No standard library. |
-| `engine/wasm.cpp` | The thin layer JavaScript calls. The whole engine compiles to under 10 KB of WebAssembly. |
+| `engine/wasm.cpp` | The thin layer JavaScript calls. The whole engine compiles to about 11 KB of WebAssembly. |
 | `web/src/` | TypeScript with no packages. Training runs in four Web Workers. |
 | `web/src/evals.ts` | The checks that decide if a goal holds up, and the plain rules that name each cheat. |
 | `web/src/duel.ts` | A level from start to finish: your turn, the AI's turn, the cards. |

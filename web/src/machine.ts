@@ -31,7 +31,7 @@ export function painter(engine: Engine, board: HTMLCanvasElement) {
     if (move.move === 0) piece(g, move.kind, move.turn, move.x, calm.matches ? move.y : Math.max(0, move.y) * (ease ? part * part : part), cell);
     else if (move.move === 2) piece(g, move.kind, (move.tick + (part > 0.5 ? 1 : 0)) % 4, 3, 1, cell);
     else piece(g, move.kind, 0, 3, 0, cell);
-    if (move.move === 1) banner("Paused");
+    if (move.move === 1) banner("Pause pressed");
   }
   // The outline of where a piece will land.
   function ghost(kind: number, turn: number, x: number, y: number) {

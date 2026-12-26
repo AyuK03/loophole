@@ -17,6 +17,8 @@ export async function loadEngine(bytes: BufferSource) {
       x.setGoal();
     },
     start: (seed: number) => x.trainStart(seed) as void,
+    // The first few players the next practice round will try.
+    tries: (n: number) => Array.from({ length: n }, (_, i) => { x.trainTry(i); return Array.from(floats(x.brainAt(), 15)); }),
     learn: () => x.trainStep() as void,
     brain: () => Array.from(floats(x.brainAt(), 15)),
     setBrain: (b: number[]) => floats(x.brainAt(), 15).set(b),
@@ -37,6 +39,8 @@ export async function loadEngine(bytes: BufferSource) {
     act: (move: number, turn: number, x0: number) => x.demoAct(move, turn, x0) as number,
     allows: (move: number, goal: Goal) => move === 0 || goal[(["pause", "spin", "junk"] as const)[move - 1]] !== 0,
     lines: () => x.demoLines() as number,
+    real: () => x.demoReal() as number,
+    fours: () => x.demoFours() as number,
     turns: (kind: number) => x.shapeTurns(kind) as number,
     width: (kind: number, turn: number) => x.shapeWidth(kind, turn) as number,
     paint: () => new Uint8Array(x.memory.buffer, x.paintAt(), W * H),

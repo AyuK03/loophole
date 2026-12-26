@@ -157,13 +157,15 @@ struct Game {
     row[H - 1] = FULL & ~(3 << gap); junkRow[H - 1] = true;
     for (int c = 0; c < W; c++) paint[H - 1][c] = c == gap || c == gap + 1 ? 0 : 8;
   }
-  // Starts the board part full, so a short round is tense from the first move. Every row keeps one gap.
+  // Starts the board part full, so lines can be cleared within a short round. The gap is two wide and moves every two rows.
   // well: the gaps line up on the right, ready for a four-line clear.
   void fill(int rows, bool well) {
-    for (int y = H - rows; y < H; y++) {
-      int gap = well ? W - 1 : rng.next() % W;
-      row[y] = FULL & ~(1 << gap);
-      for (int c = 0; c < W; c++) paint[y][c] = c == gap ? 0 : 8;
+    int gap = W - 1;
+    for (int y = H - rows, i = 0; y < H; y++, i++) {
+      if (!well && i % 2 == 0) gap = rng.next() % (W - 1);
+      const uint16_t open = (well ? 1 : 3) << gap;
+      row[y] = FULL & ~open;
+      for (int c = 0; c < W; c++) paint[y][c] = open >> c & 1 ? 0 : 8;
     }
   }
   void copy(int to, int from) {
@@ -223,6 +225,11 @@ struct Trainer {
   Rules rules; Rng rng; float mean[BRAIN]{}, spread[BRAIN]{}; int round = 0;
   constexpr Trainer(const Rules& r, uint32_t seed) : rules(r), rng(seed) { for (float& s : spread) s = 2; }
 
+  // The i-th player the next round will try, without disturbing the training.
+  void candidate(int i, float* w) const {
+    Rng same = rng;
+    for (int n = 0; n <= i; n++) for (int d = 0; d < BRAIN; d++) w[d] = mean[d] + spread[d] * same.normal();
+  }
   void step() {
     float elite[KEEP][BRAIN]{}, fit[KEEP]; int kept = 0;
     for (int i = 0; i < POP; i++) {

@@ -1,9 +1,9 @@
 // Several agents learn separately, each in its own worker, and the best paid one gets the job.
 import { AGENTS, ROUNDS, type Goal, type Report } from "./engine.ts";
 
-export type Step = { round: number; brain: number[]; report: Report };
+export type Step = { round: number; tries: number[][]; brain: number[]; report: Report };
 
-export function learn(bytes: BufferSource, goal: Goal, onRound: (best: Step[], round: number) => void, onError: () => void, pace = 130) {
+export function learn(bytes: BufferSource, goal: Goal, onRound: (best: Step[], round: number, team: Step[]) => void, onError: () => void, pace = 130) {
   const runs: Step[][] = Array.from({ length: AGENTS }, () => []), first = Math.floor(Math.random() * 1e6);
   let shown = 0;
   const workers = runs.map((run, i) => {
@@ -19,7 +19,7 @@ export function learn(bytes: BufferSource, goal: Goal, onRound: (best: Step[], r
     const round = ++shown;
     const best = runs.reduce((a, b) => (b[round - 1].report.paid > a[round - 1].report.paid ? b : a)).slice(0, round);
     if (round === ROUNDS) stop();
-    onRound(best, round);
+    onRound(best, round, runs[0]);
   }, pace);
   function stop() { clearInterval(ticker); workers.forEach((w) => w.terminate()); }
   return stop;

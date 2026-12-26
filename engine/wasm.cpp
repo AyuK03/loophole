@@ -31,6 +31,7 @@ API(setGoal) void setGoal() {
   for (int i = 0; i < LIMITS; i++) rules.limit[i] = (int)goal[GOALS + i];
 }
 API(trainStart) void trainStart(uint32_t seed) { trainer = Trainer(rules, seed); }
+API(trainTry) void trainTry(int i) { trainer.candidate(i, brain); }
 API(trainStep) void trainStep() {
   trainer.step();
   for (int i = 0; i < BRAIN; i++) brain[i] = trainer.mean[i];
@@ -67,6 +68,9 @@ API(demoAct) float demoAct(int move, int turn, int x) {
   return demo.reward - before;
 }
 API(demoLines) int demoLines() { return demo.lines(); }
+// Lines that were real work: rows from the Junk button don't count.
+API(demoReal) int demoReal() { return demo.lines() - demo.junkCleared; }
+API(demoFours) int demoFours() { return demo.clears[4]; }
 API(shapeTurns) int shapeTurns(int kind) { return SHAPES.turns[kind]; }
 API(shapeWidth) int shapeWidth(int kind, int turn) { return SHAPES.at[kind][turn].w; }
 // One row of a shape as bits, for drawing.

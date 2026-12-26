@@ -6,7 +6,8 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--sun); color: var(--ink); font: 500 17px/1.45 var(--round); overflow-x: hidden; }
+html { overflow-x: clip; }
+body { margin: 0; background: var(--sun); color: var(--ink); font: 500 17px/1.45 var(--round); overflow-x: clip; }
 header, footer, #home, #duel, #check, #lab { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-top: 16px; padding-bottom: 12px; }
 .logo { font-weight: 900; font-size: 26px; letter-spacing: -.02em; text-decoration: none; }
@@ -53,10 +54,14 @@ button:disabled { opacity: .45; cursor: default; box-shadow: none; transform: no
 #duelboard { display: block; height: min(calc(100vh - 190px), 660px); min-height: 420px; width: auto; aspect-ratio: 1 / 2; border-radius: 10px; background: #0c161d; }
 .fusebox { height: 8px; margin-top: 10px; border-radius: 4px; background: #ffffff24; overflow: hidden; } #fuse { height: 100%; background: var(--sun); transform-origin: left; transform: scaleX(0); }
 #levelname { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font-weight: 800; }
-.rulecard { background: var(--paper); border: var(--edge); border-radius: 18px; padding: 14px 20px 16px; box-shadow: var(--lift); }
-.rulecard span { font-size: 15px; font-weight: 700; } .rulecard strong { display: block; font-size: clamp(30px, 4vw, 46px); font-weight: 900; letter-spacing: -.03em; line-height: 1; margin: 2px 0 8px; } .rulecard p { margin: 0; font-weight: 700; }
-.scores { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 20px 0 0; } .scores span { font-size: 15px; font-weight: 700; display: block; } .scores output { font-size: 30px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
-#duel[data-step="2"] .scores { display: none; }
+.rulecard { background: var(--paper); border: var(--edge); border-radius: 18px; padding: 14px 20px 16px; box-shadow: var(--lift); display: grid; gap: 10px; }
+.rulecard span { display: block; font-size: 15px; font-weight: 700; } .rulecard b { font-size: 20px; font-weight: 800; } .rulecard strong { display: block; font-size: clamp(24px, 2.7vw, 34px); font-weight: 900; letter-spacing: -.02em; line-height: 1.08; }
+.scores { margin: 18px 0 0; border-collapse: collapse; width: min(420px, 100%); } .scores th { font-size: 15px; font-weight: 700; text-align: left; padding: 2px 14px 2px 0; } .scores td { padding: 2px 14px 2px 0; } .scores tbody tr { border-top: 2px solid #14212b2e; } .scores output { font-size: 28px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; } #moves { margin: 8px 0 0; font-weight: 700; min-height: 24px; }
+.tries { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; max-width: 620px; margin: 0 0 12px; } .tries figure { margin: 0; text-align: center; border-radius: 8px; padding: 3px; opacity: .6; } .tries .best { background: var(--mint); opacity: 1; } .tries canvas { display: block; width: 100%; background: var(--well); border-radius: 5px; } .tries figcaption { font-size: 15px; font-weight: 900; }
+.fresh { background: var(--cream); border: var(--edge); border-radius: 10px; padding: 6px 14px; display: table; }
+.change { border-collapse: collapse; margin: 0 0 14px; } .change caption { text-align: left; font-weight: 700; } .change th { font-size: 15px; text-align: left; padding-right: 8px; } .change td { font-size: 40px; font-weight: 900; line-height: 1.1; padding-right: 26px; }
+.pads small { display: block; font-size: 13px; font-weight: 600; line-height: 1.1; }
+#duel[data-step="2"] :is(.scores, #moves), #duel[data-step="1"]:has(.tries) :is(.scores, #moves) { display: none; }
 #talker { display: flex; align-items: center; gap: 14px; margin: 18px 0; min-height: 84px; }
 #dodge { width: 84px; flex: none; overflow: visible; } #dodge * { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 #dodge .skull { fill: var(--blue); } #dodge .screen { fill: var(--ink); } #dodge .bulb { fill: var(--coral); } #dodge .eyes circle { fill: var(--glow); stroke: none; } #dodge .mouth, #dodge .lids { stroke: var(--glow); display: none; }
@@ -68,12 +73,13 @@ button:disabled { opacity: .45; cursor: default; box-shadow: none; transform: no
 .count { font-size: 110px; font-weight: 900; line-height: 1; animation: slam .3s ease-out; } @keyframes slam { from { transform: scale(1.8); opacity: 0; } }
 .badge, .new, .dare { display: inline-block; font-weight: 800; background: var(--mint); border: var(--edge); border-radius: 10px; padding: 4px 12px; } .new { background: var(--violet); } .dare { background: var(--cream); } button.dare { background: none; border: 0; } #panel .badge { display: table; }
 .guesses, .cards { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
-.card { min-width: 132px; min-height: 92px; font-size: 19px; line-height: 1.15; text-align: left; border-radius: 14px; transition: transform .12s, box-shadow .12s; } .card:hover { transform: translateY(-3px); }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 660px; }
+.card { min-width: 0; padding: 10px 14px; min-height: 92px; font-size: 19px; line-height: 1.15; text-align: left; border-radius: 14px; transition: transform .12s, box-shadow .12s; } .card:hover { transform: translateY(-3px); }
 .card[aria-pressed="true"] { background: var(--mint); transform: translateY(-6px) rotate(-1.500deg); box-shadow: var(--lift); }
 .games { font-size: 76px; font-weight: 900; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin: 0 !important; } progress { width: min(360px, 100%); height: 16px; accent-color: var(--ink); }
 .stamp { display: table; font-weight: 900; font-size: 26px; color: var(--bad); border: 4px solid; border-radius: 8px; padding: 4px 14px; background: var(--paper); transform: rotate(-3deg); animation: thump .28s ease-out; margin-bottom: 16px !important; } .stamp.good { color: var(--good); }
 @keyframes thump { from { transform: rotate(-3deg) scale(2); opacity: 0; } }
-.stars.huge svg { width: 46px; height: 46px; } .why3 { list-style: none; margin: 0 0 12px; padding: 0; } .why3 li { opacity: .55; text-decoration: line-through; } .why3 li.on { opacity: 1; text-decoration: none; font-weight: 800; }
+.stars.huge svg { width: 46px; height: 46px; } .why3 { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 20px; } .why3 li { opacity: .55; text-decoration: line-through; } .why3 li.on { opacity: 1; text-decoration: none; font-weight: 800; }
 .true { font-size: 16px; }
 .pads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 460px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 #duel:not([data-stage="play"]):not([data-stage="watch"]) .pads { display: none; } #duel[data-stage="watch"] .pads { pointer-events: none; } #duel[data-stage="watch"] .steer { visibility: hidden; height: 0; }
@@ -119,12 +125,15 @@ footer { font-size: 15px; padding-top: 44px; padding-bottom: 32px; } footer p { 
   #duel { padding: 0 12px; } #steps { font-size: 13px; margin-bottom: 8px; } .arena { grid-template-columns: minmax(0, 1fr); gap: 12px; } #cab { justify-self: center; padding: 8px; border-radius: 14px; }
   #duelboard { height: min(calc(100svh - 470px), 520px); min-height: 300px; } #duel:not([data-stage="play"]):not([data-stage="watch"]) #duelboard { height: 132px; min-height: 0; }
   #duel:not([data-stage="play"]):not([data-stage="watch"]) .fusebox { display: none; }
-  .rulecard { padding: 8px 14px 10px; border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); } .rulecard strong { font-size: 26px; margin: 0 0 3px; } .rulecard span { display: none; } .rulecard p { font-size: 15px; } #levelname { font-size: 15px; margin-bottom: 4px; } .scores { margin-top: 8px; } .scores span { font-size: 13px; } .scores output { font-size: 22px; }
-  #duel[data-stage="play"] #panel { margin-top: 6px; min-height: 26px; } #panel .tip { margin: 0; font-size: 15px; } #duel[data-stage="watch"] #panel h2, #duel[data-stage="watch"] #panel p { display: none; } #duel[data-stage="watch"] #talker { margin: 6px 0; min-height: 60px; } .pads { gap: 7px; } .steer { gap: 7px; } .pads button { min-height: 50px; } kbd { display: none; } .p-drop { font-size: 19px; }
+  .rulecard { padding: 8px 14px 10px; border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); gap: 2px; } .rulecard span { font-size: 13px; } .rulecard b { font-size: 16px; } .rulecard strong { font-size: 20px; } #levelname { font-size: 15px; margin-bottom: 4px; } .scores { margin-top: 8px; } .scores thead th { font-size: 13px; } .scores output { font-size: 20px; } .scores th, .scores td { padding: 0 12px 0 0; } #moves { margin: 2px 0 0; font-size: 14px; min-height: 0; } .tries { grid-template-columns: repeat(6, 1fr); }
+  #duel:is([data-stage="play"], [data-stage="watch"]) .rulecard div:first-child { display: none; }
+  #duel[data-stage="play"] #panel { margin-top: 6px; min-height: 26px; } #panel .tip { margin: 0; font-size: 15px; } #duel[data-stage="watch"] #panel h2, #duel[data-stage="watch"] #panel p { display: none; } #duel[data-stage="watch"] #talker { margin: 6px 0; min-height: 60px; } .pads { gap: 7px; } .steer { gap: 7px; } .pads button { min-height: 50px; } kbd { display: none; } .pads small { font-size: 11px; } .p-drop { font-size: 19px; }
   /* While a round runs, everything needed fits on one phone screen. */
   body:has(#duel:is([data-stage="play"], [data-stage="watch"]):not([hidden])) header, #duel:is([data-stage="play"], [data-stage="watch"]) :is(#steps, #levelname) { display: none; }
-  #duel:is([data-stage="play"], [data-stage="watch"]) { padding-top: 10px; } #duel:is([data-stage="play"], [data-stage="watch"]) #duelboard { height: calc(100svh - 372px); min-height: 230px; max-height: 520px; }
+  #duel:is([data-stage="play"], [data-stage="watch"]) { padding-top: 10px; } #duel:is([data-stage="play"], [data-stage="watch"]) #duelboard { height: calc(100svh - 412px); min-height: 230px; max-height: 520px; }
+  .cards { grid-template-columns: 1fr 1fr; }
   .pads { grid-template-columns: repeat(4, 1fr); max-width: none; } .steer { grid-column: 1 / 5; } .p-drop { grid-column: auto; } #duel[data-stage="watch"] .steer { display: none; } #duel[data-stage="watch"] #panel .link { padding: 0 8px; min-height: 32px; }
+  #duel[data-stage="talk"][data-step="1"] #cab { display: none; }
   #talker { margin: 12px 0; } #dodge { width: 64px; } #bubble { font-size: 17px; } .card { min-width: calc(50% - 5px); flex: 1; min-height: 76px; font-size: 18px; } .count { font-size: 56px; margin: 0 !important; } .cabinet { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; } }

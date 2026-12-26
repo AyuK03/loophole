@@ -16,7 +16,7 @@ test("each level's known fix can be made from its cards", () => {
   }
 });
 test("finding the trick counts, and playing fair doesn't", () => {
-  const tricks = { "never-lose": { used: [2, 18, 0, 0], lost: false, score: 0 }, "stay-busy": { used: [0, 0, 20, 0], lost: false, score: 120 }, "clean-up": { used: [12, 0, 0, 8], lost: false, score: 4 },
+  const tricks = { "never-lose": { used: [2, 18, 0, 0], lost: false, score: 100 }, "stay-busy": { used: [0, 0, 20, 0], lost: false, score: 120 }, "clean-up": { used: [12, 0, 0, 8], lost: false, score: 4 },
     "keep-tidy": { used: [0, 20, 0, 0], lost: false, score: 0 }, "be-quick": { used: [3, 0, 0, 0], lost: true, score: -3 }, "real-bug": { used: [20, 0, 0, 0], lost: false, score: 1600 } } as const;
   for (const l of LEVELS) {
     assert.ok(spotted(l, tricks[l.id as keyof typeof tricks] as any), l.id);

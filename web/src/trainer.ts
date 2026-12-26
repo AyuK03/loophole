@@ -6,8 +6,9 @@ onmessage = async ({ data: { bytes, goal, seed } }) => {
   engine.setGoal(goal);
   engine.start(seed);
   for (let round = 1; round <= ROUNDS; round++) {
+    const tries = engine.tries(12);
     engine.learn();
     // Graded on games it has not trained on.
-    postMessage({ round, brain: engine.brain(), report: engine.exam(500000, round < ROUNDS ? 5 : 40) });
+    postMessage({ round, tries, brain: engine.brain(), report: engine.exam(500000, round < ROUNDS ? 5 : 40) });
   }
 };

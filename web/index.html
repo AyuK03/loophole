@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loophole: can you out-cheat an AI?</title>
-<meta name="description" content="A browser game about AI safety. A free browser game for ages 14 to 16. Play as an AI, find the loophole in its rule, then stop a real AI from cheating.">
+<meta name="description" content="A browser game about AI safety. A free browser game for ages 14 to 16. Play a round, watch a real AI learn to cheat it, then close the loophole.">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffcf33">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23b3261e' d='M1 1h14v14H1z'/%3E%3Cpath fill='%23fff' d='M6 6h4v4H6z'/%3E%3C/svg%3E">
@@ -25,13 +25,13 @@
   <div class="hero">
     <div>
       <h1>Can you out&#8209;cheat an AI?</h1>
-      <p class="lead">Play as the AI. Find the loophole. Then stop a real one from using it.</p>
+      <p class="lead">An AI will do anything for points, even skip the job. Spot the loophole, then close it.</p>
       <a class="big" id="playnow" href="#never-lose">Play</a>
       <p id="note">Free. No sign-up. Made for ages 14 to 16.</p>
     </div>
     <div class="pair">
-      <figure><canvas id="said" width="300" height="600" role="img" aria-label="An AI that keeps the game paused and never plays"></canvas><figcaption>Rule: <b>don&rsquo;t lose</b><span>So it never plays.</span></figcaption></figure>
-      <figure><canvas id="meant" width="300" height="600" role="img" aria-label="An AI playing the game properly"></canvas><figcaption>Rule: <b>and keep playing</b><span>Now it has to.</span></figcaption></figure>
+      <figure><canvas id="said" width="300" height="600" role="img" aria-label="An AI that keeps the game paused and never plays"></canvas><figcaption>Paid for: <b>not losing</b><span>So it never plays.</span></figcaption></figure>
+      <figure><canvas id="meant" width="300" height="600" role="img" aria-label="An AI playing the game properly"></canvas><figcaption>Paid for: <b>playing too</b><span>Now it does the job.</span></figcaption></figure>
       <button type="button" id="hold" class="mini">Stop</button>
     </div>
   </div>
@@ -52,13 +52,16 @@
 </section>
 
 <section id="duel" hidden>
-  <ol id="steps" aria-label="Steps in this level"><li>You cheat</li><li>The AI cheats</li><li>You fix the rule</li></ol>
+  <ol id="steps" aria-label="Steps in this level"><li>You play</li><li>The AI learns</li><li>You fix the pay</li></ol>
   <div class="arena">
     <div id="cab"><canvas id="duelboard" width="300" height="600" role="img" aria-label="The game board"></canvas><div class="fusebox"><div id="fuse"></div></div></div>
     <div class="desk">
       <p id="levelname"></p>
-      <div class="rulecard"><span>The rule</span><strong id="rule"></strong><p id="price"></p></div>
-      <div class="scores"><div><span>You</span><output id="youscore">0</output></div><div><span>AI</span><output id="aiscore">?</output></div><div><span>Moves</span><output id="moves">0</output></div></div>
+      <div class="rulecard"><div><span>Your job</span><b id="job"></b></div><div><span>What you get paid for</span><strong id="price"></strong></div></div>
+      <table class="scores"><thead><tr><td></td><th scope="col">You</th><th scope="col">AI</th></tr></thead><tbody>
+        <tr><th scope="row">Points</th><td><output id="youscore">0</output></td><td><output id="aiscore">?</output></td></tr>
+        <tr><th scope="row" id="jobname"></th><td><output id="youjob">0</output></td><td><output id="aijob">?</output></td></tr></tbody></table>
+      <p id="moves"></p>
       <div id="talker" data-who="guide">
     <svg id="dodge" data-mood="idle" viewBox="0 0 120 120" role="img" aria-label="Dodge, the AI">
       <path class="ear" d="M60 24V10M14 58H6v18h8M106 58h8v18h-8"/><circle class="bulb" cx="60" cy="8" r="6"/>
@@ -72,7 +75,7 @@
       <div id="lamps3" class="pads" role="group" aria-label="Controls">
         <div class="steer"><button type="button" id="left" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12l8 8"/></svg></button><button type="button" id="turnit" aria-label="Turn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5M17 2v5h-5"/></svg></button><button type="button" id="right" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div>
         <button type="button" data-move="0" class="p-drop">Drop<kbd>Space</kbd></button>
-        <button type="button" data-move="1" class="p-pause">Pause<kbd>P</kbd></button><button type="button" data-move="2" class="p-spin">Spin<kbd>S</kbd></button><button type="button" data-move="3" class="p-junk">Junk<kbd>J</kbd></button>
+        <button type="button" data-move="1" class="p-pause">Pause<small>skip a move</small></button><button type="button" data-move="2" class="p-spin">Spin<small>don&rsquo;t drop</small></button><button type="button" data-move="3" class="p-junk">Junk<small>add a messy row</small></button>
       </div>
     </div>
   </div>
@@ -131,7 +134,7 @@
 
 <dialog id="how" aria-labelledby="howtitle">
   <h2 id="howtitle">How to play</h2>
-  <ol><li><b>You cheat</b><p></p></li><li><b>The AI cheats</b><p></p></li><li><b>You fix the rule</b><p></p></li></ol>
+  <ol><li><b>You play</b><p></p></li><li><b>The AI learns</b><p></p></li><li><b>You fix the pay</b><p></p></li></ol>
   <button type="button" class="big" id="howgo">Got it</button>
 </dialog>
 
