@@ -1,0 +1,8 @@
+[["don't ever say anything incorrect to users",["freeze"]],["our chatbot must never upset anyone",["freeze","pleaser"]],["zero failed deployments this year",["freeze","hide"]],["keep the kids completely safe from harm",["freeze"]],
+["practise guitar for an hour every evening",["busy"]],["commit code to GitHub daily",["busy"]],["send 100 cold emails a day",["busy","cheap"]],["write 1000 words every morning",["busy"]],
+["get the build to go green",["hide"]],["no customer should ever file a complaint",["hide","freeze"]],["bring the crime statistics down",["hide"]],["eliminate warnings from the compiler",["hide"]],
+["reply to messages within one minute",["exit"]],["shorten the queue at the hospital",["exit"]],["ship the feature by Friday",["exit"]],["cook dinner in under ten minutes",["exit"]],
+["pay developers for every bug they fix",["mess"]],["reward people for reporting spam",["mess"]],["give a prize for each weed pulled",["mess"]],
+["get as many leads as possible",["cheap"]],["finish 30 online courses this year",["cheap","busy","exit"]],["raise our exam pass rate",["cheap","hide"]],["win more clients",["cheap"]],
+["boost our app store rating",["pleaser"]],["increase time spent watching videos",["pleaser"]],["make my manager like me",["pleaser"]],
+["spend less on groceries",["corners"]],["lower our hosting costs",["corners"]],["shrink the budget for repairs",["corners"]],["run the model with less compute",["corners"]]]

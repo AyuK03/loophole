@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Loophole: language model test</title>
+<!-- Serve the repo root after a build and open /test/wishes.html. Runs the real model in the browser on phrases it has no examples of. -->
+<pre id="out">Loading the model</pre>
+<script type="module">
+import { read } from "../dist/wish.js";
+const file = new URLSearchParams(location.search).get("set") ?? "wishes";
+const set = await (await fetch(`${file}.json`)).json(), rows = [];
+for (const [phrase, want] of set) {
+  const [r] = await read(phrase);
+  rows.push({ ok: (r.tool ?? null) === want, text: `${phrase}  ->  ${r.tool ?? "refused"} (${r.score.toFixed(2)}), expected ${want ?? "refused"}` });
+}
+const wrong = rows.filter((r) => !r.ok);
+out.textContent = `${rows.length - wrong.length} of ${rows.length} correct\n\n${wrong.map((r) => "WRONG  " + r.text).join("\n")}`;
+</script>

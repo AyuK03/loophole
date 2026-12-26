@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Loophole: goal checker test</title>
+<!-- Serve the repo root after a build and open /test/goals.html. None of these goals are among the examples. -->
+<pre id="out">Loading the model</pre>
+<script type="module">
+import { check } from "../dist/check.js";
+const set = await (await fetch("goals.json")).json();
+let first = 0, top = 0; const lines = [];
+for (const [goal, want] of set) {
+  const got = await check(goal), ids = got.map((f) => f.pattern.id);
+  first += want.includes(ids[0]); top += ids.some((id) => want.includes(id));
+  lines.push(`${want.includes(ids[0]) ? "1st " : ids.some((i) => want.includes(i)) ? "top3" : "MISS"}  ${goal}  ->  ${got.map((f) => `${f.pattern.id} ${f.score.toFixed(2)}`).join(", ")}  (wanted ${want.join("/")})`);
+}
+out.textContent = `Right pattern first: ${first} of ${set.length}. In the top three: ${top} of ${set.length}.\n\n${lines.join("\n")}`;
+</script>
