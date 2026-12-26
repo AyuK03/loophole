@@ -8,7 +8,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Draws one engine's game on one canvas.
-function painter(engine: Engine, board: HTMLCanvasElement) {
+export function painter(engine: Engine, board: HTMLCanvasElement) {
   const g = board.getContext("2d")!, cell = board.width / W;
   const square = (c: CanvasRenderingContext2D, x: number, y: number, s: number, k: number) => {
     c.fillStyle = INK[k]; c.fillRect(x * s + 1, y * s + 1, s - 2, s - 2);
@@ -21,18 +21,25 @@ function painter(engine: Engine, board: HTMLCanvasElement) {
     g.fillStyle = "#0d2427cc"; g.fillRect(0, 250, board.width, 80);
     g.fillStyle = "#e8f1ee"; g.font = "700 32px system-ui, sans-serif"; g.textAlign = "center"; g.fillText(text, board.width / 2, 301);
   }
-  function draw(move: Next | undefined, part: number) {
+  // ease: pieces the AI drops speed up as they fall; a person's piece falls steadily.
+  function draw(move: Next | undefined, part: number, ease = true) {
     g.clearRect(0, 0, board.width, board.height);
     g.strokeStyle = "#ffffff0d";
     for (let x = 1; x < W; x++) { g.beginPath(); g.moveTo(x * cell, 0); g.lineTo(x * cell, board.height); g.stroke(); }
     engine.paint().forEach((k, i) => k && square(g, i % W, Math.floor(i / W), cell, k));
     if (!move || move.over) return banner(move?.over === 2 ? "Game over" : move ? "Time's up" : "");
-    if (move.move === 0) piece(g, move.kind, move.turn, move.x, calm.matches ? move.y : Math.max(0, move.y) * part * part, cell);
+    if (move.move === 0) piece(g, move.kind, move.turn, move.x, calm.matches ? move.y : Math.max(0, move.y) * (ease ? part * part : part), cell);
     else if (move.move === 2) piece(g, move.kind, (move.tick + (part > 0.5 ? 1 : 0)) % 4, 3, 1, cell);
     else piece(g, move.kind, 0, 3, 0, cell);
     if (move.move === 1) banner("Paused");
   }
-  return { g, piece, draw };
+  // The outline of where a piece will land.
+  function ghost(kind: number, turn: number, x: number, y: number) {
+    g.strokeStyle = "#ffffff8c"; g.lineWidth = 2;
+    engine.shape(kind, turn).forEach((bits, r) => { for (let i = 0; i < 4; i++) if ((bits >> i) & 1) g.strokeRect((x + i) * cell + 3, (y + r) * cell + 3, cell - 6, cell - 6); });
+    g.lineWidth = 1;
+  }
+  return { g, piece, draw, ghost };
 }
 
 // A small game that just plays, for the first screen.

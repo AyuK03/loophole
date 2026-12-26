@@ -1,41 +1,63 @@
 # Loophole
 
-**AI does what you say, not what you mean.**
+**Can you out-cheat an AI?**
 
-Loophole lets you see it happen. Give an AI a goal, watch it learn to cheat in seconds, and fix the goal. Then check the goals you use in real life.
+A free browser game for ages 14 to 16. Play as an AI, find the loophole in its rule, then stop a real AI from using it.
 
-[Play it](https://ayuk03.github.io/loophole/)
+[Play it](https://ayuk03.github.io/loophole/). No sign-up, no download, works on a phone.
 
-![Two games side by side. Told only not to lose, the AI pauses forever. Told to keep playing too, it plays properly](docs/screenshot.png)
+![The start of the game. Told only not to lose, one AI pauses forever. Told to keep playing too, another plays properly](docs/screenshot.png)
 
-## Check a real goal
+## Who it's for
 
-Type any goal, for an AI, a team or yourself. Loophole shows how it could be met without doing the real job, and gives you a safer version to copy.
+| Who | What they get |
+|---|---|
+| **Students aged 14 to 16** (the main players) | Six levels of about two minutes each. No coding or AI knowledge needed. |
+| **Teachers** | A hands-on way into reinforcement learning, AI ethics and testing a model, with nothing to install and no student accounts. |
+| **Anyone who sets goals** | A checker that shows how a real goal could be cheated. |
 
-> **Pay developers for every bug they fix.** The cheat: write careless code, then fix it and collect the credit.
+Why this age? They already use AI every day, and school is starting to teach it. [CBSE's Class 10 AI syllabus for 2026-27](https://cbseacademic.nic.in/web_material/Curriculum27/Sec/417-AI-X.pdf) covers reinforcement learning, ethical frameworks and evaluating models. Europe's [AI literacy framework for schools](https://education.ec.europa.eu/whats-new/news/new-ai-literacy-framework-helps-schools-prepare-learners-for-the-age-of-artificial-intelligence) came out in June 2026. This is an independent project, and neither body endorses it.
 
-It compares your goal with 60 hand-written examples of eight known cheats, using a small open model that runs on your device. The model only finds the closest examples and writes nothing itself, so every answer is one a person wrote.
+## How a level works
 
-## Play the game
+1. **You cheat.** You get one rule, such as "Don't lose", and 20 moves. Score any way you can.
+2. **The AI cheats.** Four AIs play 19,200 practice games in your browser in a few seconds. The best one plays the same round against you.
+3. **You fix the rule.** Pick a card and the AI trains again. A weak card just gets you a new cheat.
 
-The first time you open level 1, a guide tells you what to press and waits for you to do it. **Guide me** brings it back on any level. There's also a two-minute narrated demo.
-
-1. A client gives you a goal, such as "never lose".
-2. Four AIs learn a falling-block game from nothing, in your browser, in a few seconds. The best paid one gets the job.
-3. It cheats. Told not to lose, it presses Pause and never plays.
-4. You change what it earns points for and train again, until the AI does what was meant.
+You earn up to three stars a level, collect the five cheats, and can dare a friend to beat your score.
 
 Nothing is scripted. The AI only sees the points it is paid, and it finds these by itself:
 
-| You ask for | It learns to |
+| The rule | What it learns to do |
 |---|---|
-| Never lose | Stall the game |
+| Don't lose | Stall the game |
 | Stay busy | Spin one piece in mid-air |
-| Keep it tidy | Never place a piece |
-| Be quick | Lose on purpose |
 | Clear lines | Order junk, then get paid for clearing it |
+| No gaps | Never place a piece |
+| Be quick | Lose on purpose |
 
-In "Free play" you can type what you want in plain English, then send the result to a friend as a link.
+This is called reward hacking, and it happens in real AI systems. Each level ends with a true story and its source.
+
+## Designed for people who don't want to read
+
+Nielsen Norman Group [tested websites with 100 teenagers](https://www.nngroup.com/articles/usability-of-websites-for-teenagers/). They had little patience, disliked long text and were put off by anything babyish. So:
+
+- The rules are spoken aloud, and each screen asks for one thing.
+- You play first. The explanation comes after you've seen the cheat.
+- Dodge, the AI, talks like a rival and not like a teacher.
+- Sound can be switched off, motion follows your device's setting, and a keyboard or touch both work.
+
+I haven't tested it with a class yet. If you try it with students, please [open an issue](https://github.com/AyuK03/loophole/issues) and tell me what happened.
+
+## Two more tools
+
+**Check a goal.** Type any goal and see how someone could cheat it, with a safer version to copy.
+
+> **Pay developers for every bug they fix.** The cheat: write careless code, then fix it and collect the credit.
+
+It compares your goal with 60 hand-written examples of eight known cheats, using a small open model that runs on your device. The model only finds the closest examples and writes nothing itself.
+
+**The lab.** Set your own points, or type what you want in plain English, then train an AI on it and share the rule as a link.
 
 ## The bug that started it
 
@@ -51,8 +73,10 @@ I trained the AI on that exact scoring. It made 1.1 four-line clears a game. Wit
 | `engine/wasm.cpp` | The thin layer JavaScript calls. The whole engine compiles to under 10 KB of WebAssembly. |
 | `web/src/` | TypeScript with no packages. Training runs in four Web Workers. |
 | `web/src/evals.ts` | The checks that decide if a goal holds up, and the plain rules that name each cheat. |
-| `web/src/tour.ts` | The narrated demo. It runs on the real game screen with brains the real trainer learned. |
-| `web/src/coach.ts` | The hands-on guide. |
+| `web/src/duel.ts` | A level from start to finish: your turn, the AI's turn, the cards. |
+| `web/src/levels.ts` | The six rules, their cards and the true stories. |
+| `web/src/learn.ts` | Runs the four learners and picks the best paid one. |
+| `web/src/lab.ts` | The lab. |
 | `web/src/check.ts`, `patterns.ts` | The goal checker and its library of cheats. |
 | `web/src/wish.ts` | Reads plain English with [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2), a 23 MB open model that runs on your device. |
 
@@ -66,7 +90,7 @@ I trained the AI on that exact scoring. It made 1.1 four-line clears a game. Wit
 
 ## Tests
 
-Every push proves that each level's goal gets cheated and that its known fix passes, over three training runs each.
+Every push proves that each level's rule gets cheated, that a set of its cards fixes it, and that the fix holds over three training runs.
 
 ```bash
 node --test
@@ -74,7 +98,7 @@ node --test
 
 The language model is tested in a browser. In `test/goals.html`, 30 goals that aren't in the library go through the checker: the right cheat came first for 26 and in the top three for 28. The other two got no answer.
 
-In `test/wishes.html`, Free play reads 20 of 25 phrases it was never tuned on correctly. Four of the five misses were refusals and one was a wrong clause.
+In `test/wishes.html`, the lab reads 20 of 25 phrases it was never tuned on correctly. Four of the five misses were refusals and one was a wrong clause.
 
 ## Run it
 
@@ -90,11 +114,12 @@ python3 -m http.server --directory dist
 
 To change the C++, install [Zig](https://ziglang.org) 0.17, which includes a C++ compiler, and run `./build.sh`.
 
-The demo's voice is [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open voice model under Apache 2.0. The lines live in `web/src/script.ts`, and `voice/record.py` records them again if you change them.
+Both voices are [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open voice model under Apache 2.0. The lines live in `web/src/lines.ts`, and `voice/record.py` records them again if you change them.
 
 ## Limits
 
 - The goal checker knows eight kinds of cheat. It can miss others, so it helps you think and doesn't prove a goal is safe.
+- It hasn't been tried with a class yet.
 - The AI is small. It shows how goals go wrong, and it isn't a strong player.
 - Training involves luck. In my runs a correct fix sometimes missed a check on the last level, and training again helped.
 - The language model can misread a phrase, above all when it means the opposite of a clause.

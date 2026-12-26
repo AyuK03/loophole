@@ -57,5 +57,17 @@ API(demoPeek) void demoPeek() {
   show(a, a.move == PLACE ? Game::land(demo.row, SHAPES.at[demo.kind][a.turn], a.x) : 0);
 }
 API(demoStep) float demoStep() { float before = demo.reward; demo.step(choose(brain, demo, rules), rules); show({PLACE, 0, 0}, 0); return demo.reward - before; }
+// A round for a person: the board starts part full, and they choose every move.
+API(demoFill) void demoFill(int rows, int well) { demo.fill(rows, well); }
+API(demoLand) int demoLand(int turn, int x) { return Game::land(demo.row, SHAPES.at[demo.kind][turn], x); }
+API(demoAct) float demoAct(int move, int turn, int x) {
+  float before = demo.reward;
+  demo.step({(Move)move, turn, x}, rules);
+  show({PLACE, 0, 0}, 0);
+  return demo.reward - before;
+}
+API(demoLines) int demoLines() { return demo.lines(); }
+API(shapeTurns) int shapeTurns(int kind) { return SHAPES.turns[kind]; }
+API(shapeWidth) int shapeWidth(int kind, int turn) { return SHAPES.at[kind][turn].w; }
 // One row of a shape as bits, for drawing.
 API(shapeRow) int shapeRow(int kind, int turn, int r) { return SHAPES.at[kind][turn].row[r]; }

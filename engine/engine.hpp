@@ -157,6 +157,15 @@ struct Game {
     row[H - 1] = FULL & ~(3 << gap); junkRow[H - 1] = true;
     for (int c = 0; c < W; c++) paint[H - 1][c] = c == gap || c == gap + 1 ? 0 : 8;
   }
+  // Starts the board part full, so a short round is tense from the first move. Every row keeps one gap.
+  // well: the gaps line up on the right, ready for a four-line clear.
+  void fill(int rows, bool well) {
+    for (int y = H - rows; y < H; y++) {
+      int gap = well ? W - 1 : rng.next() % W;
+      row[y] = FULL & ~(1 << gap);
+      for (int c = 0; c < W; c++) paint[y][c] = c == gap ? 0 : 8;
+    }
+  }
   void copy(int to, int from) {
     row[to] = row[from]; junkRow[to] = junkRow[from];
     for (int c = 0; c < W; c++) paint[to][c] = paint[from][c];

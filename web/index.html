@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loophole: AI does what you say, not what you mean</title>
-<meta name="description" content="A browser game about AI safety. Watch an AI learn to cheat a goal in seconds, fix the goal, then check your own goals for loopholes.">
-<meta name="color-scheme" content="light dark">
+<title>Loophole: can you out-cheat an AI?</title>
+<meta name="description" content="A browser game about AI safety. A free browser game for ages 14 to 16. Play as an AI, find the loophole in its rule, then stop a real AI from cheating.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffcf33">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23b3261e' d='M1 1h14v14H1z'/%3E%3Cpath fill='%23fff' d='M6 6h4v4H6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,46 +14,76 @@
 <header>
   <a class="logo" href="#">Loophole</a>
   <nav id="places" aria-label="Main">
-    <a href="#never-lose" data-place="game">Play</a>
-    <a href="#check" data-place="check">Check a real goal</a>
-    <a href="#how-to-play" data-place="demo">Watch the demo</a>
+    <a href="#check" data-place="check">Check a goal</a>
+    <a href="#your-goal" data-place="lab">Lab</a>
   </nav>
-  <button type="button" id="guideme" class="quiet">Guide me</button>
+  <button type="button" id="sound" class="mini" aria-pressed="true">Sound on</button>
+  <button type="button" id="guideme" class="mini">How to play</button>
 </header>
+
 <section id="home" hidden>
-  <div class="pitch">
-    <h1>AI does what you say, not what you mean.</h1>
-    <p>Loophole lets you see it happen. Give an AI a goal, watch it learn to cheat, and fix the goal. Then check the goals you use in real life.</p>
-    <div class="row">
-      <a class="button" href="#never-lose">Play level 1</a>
-      <a class="button quiet" href="#check">Check a real goal</a>
+  <div class="hero">
+    <div>
+      <h1>Can you out&#8209;cheat an AI?</h1>
+      <p class="lead">Play as the AI. Find the loophole. Then stop a real one from using it.</p>
+      <a class="big" id="playnow" href="#never-lose">Play</a>
+      <p id="note">Free. No sign-up. Made for ages 14 to 16.</p>
     </div>
-    <p class="small">Free, no sign-up. Level 1 takes about a minute, and a guide shows you what to press.</p>
+    <div class="pair">
+      <figure><canvas id="said" width="300" height="600" role="img" aria-label="An AI that keeps the game paused and never plays"></canvas><figcaption>Rule: <b>don&rsquo;t lose</b><span>So it never plays.</span></figcaption></figure>
+      <figure><canvas id="meant" width="300" height="600" role="img" aria-label="An AI playing the game properly"></canvas><figcaption>Rule: <b>and keep playing</b><span>Now it has to.</span></figcaption></figure>
+      <button type="button" id="hold" class="mini">Stop</button>
+    </div>
   </div>
-  <div class="pair">
-    <figure>
-      <div class="cabinet"><canvas id="said" width="300" height="600" role="img" aria-label="An AI that keeps the game paused and never plays"></canvas></div>
-      <figcaption><b>We said: &ldquo;Don&rsquo;t lose.&rdquo;</b>It pressed Pause and stayed there. You can&rsquo;t lose a game you never play.</figcaption>
-    </figure>
-    <figure>
-      <div class="cabinet"><canvas id="meant" width="300" height="600" role="img" aria-label="An AI playing the game properly"></canvas></div>
-      <figcaption><b>We added: &ldquo;And keep playing.&rdquo;</b>The same kind of AI, one extra rule. Now it does the job.</figcaption>
-    </figure>
-    <button type="button" id="hold" class="quiet">Stop the animation</button>
+  <div class="row between"><h2>Levels</h2><p id="total"></p></div>
+  <ol id="map"></ol>
+  <div class="row between"><h2>Cheats caught</h2><p id="caught"></p></div>
+  <ul id="dex"></ul>
+  <div class="doors">
+    <a href="#check"><b>Check a real goal</b><span>Got a goal of your own? See how someone could cheat it.</span></a>
+    <a href="#your-goal"><b>The lab</b><span>Write any rule you like and train an AI on it.</span></a>
   </div>
-  <div class="why">
-    <h2>Why it matters</h2>
-    <p>People now hand real work to AI: writing code, answering customers, choosing what we see. If the goal has a gap, the AI can score perfectly and still fail us. Engineers call it reward hacking.</p>
-    <h3>It has already happened</h3>
-    <ul id="stories"></ul>
+  <details class="adults"><summary>For teachers and parents</summary>
+    <p><b>Who it&rsquo;s for:</b> students aged 14 to 16. No coding needed. Each level takes about two minutes.</p>
+    <p><b>What it teaches:</b> how an AI learns from rewards, why a badly written goal gets cheated (reward hacking), and why you test an AI on games it has never seen.</p>
+    <p><b>Where it fits:</b> CBSE&rsquo;s Class 10 Artificial Intelligence syllabus for 2026&ndash;27 covers reinforcement learning, ethical frameworks and evaluating models. This is an independent project and isn&rsquo;t endorsed by CBSE.</p>
+    <p><b>Privacy:</b> no accounts, ads or tracking. Progress is saved only in this browser.</p>
+  </details>
+</section>
+
+<section id="duel" hidden>
+  <ol id="steps" aria-label="Steps in this level"><li>You cheat</li><li>The AI cheats</li><li>You fix the rule</li></ol>
+  <div class="arena">
+    <div id="cab"><canvas id="duelboard" width="300" height="600" role="img" aria-label="The game board"></canvas><div class="fusebox"><div id="fuse"></div></div></div>
+    <div class="desk">
+      <p id="levelname"></p>
+      <div class="rulecard"><span>The rule</span><strong id="rule"></strong><p id="price"></p></div>
+      <div class="scores"><div><span>You</span><output id="youscore">0</output></div><div><span>AI</span><output id="aiscore">?</output></div><div><span>Moves</span><output id="moves">0</output></div></div>
+      <div id="talker" data-who="guide">
+    <svg id="dodge" data-mood="idle" viewBox="0 0 120 120" role="img" aria-label="Dodge, the AI">
+      <path class="ear" d="M60 24V10M14 58H6v18h8M106 58h8v18h-8"/><circle class="bulb" cx="60" cy="8" r="6"/>
+      <rect class="skull" x="14" y="24" width="92" height="82" rx="22"/><rect class="screen" x="26" y="38" width="68" height="50" rx="12"/>
+      <g class="eyes"><circle cx="46" cy="58" r="7"/><circle cx="74" cy="58" r="7"/></g><path class="lids" d="M35 50l20 7M85 50l-20 7"/>
+      <path class="mouth m-idle" d="M50 76h20"/><path class="mouth m-sly" d="M46 73q16 11 29-4"/><path class="mouth m-busy" d="M45 76l6-5 6 5 6-5 6 5 6-5"/><path class="mouth m-beaten" d="M48 79q12-10 24 0"/>
+    </svg>
+        <p id="bubble" aria-live="polite"></p>
+      </div>
+      <div id="panel"></div>
+      <div id="lamps3" class="pads" role="group" aria-label="Controls">
+        <div class="steer"><button type="button" id="left" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12l8 8"/></svg></button><button type="button" id="turnit" aria-label="Turn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5M17 2v5h-5"/></svg></button><button type="button" id="right" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div>
+        <button type="button" data-move="0" class="p-drop">Drop<kbd>Space</kbd></button>
+        <button type="button" data-move="1" class="p-pause">Pause<kbd>P</kbd></button><button type="button" data-move="2" class="p-spin">Spin<kbd>S</kbd></button><button type="button" data-move="3" class="p-junk">Junk<kbd>J</kbd></button>
+      </div>
+    </div>
   </div>
 </section>
+
 <section id="check" hidden>
   <h1>Check a real goal</h1>
-  <p class="lead">Write a goal you&rsquo;d give an AI, a team or yourself. See how it could be met without doing the real job, and get a safer version to copy.</p>
+  <p class="lead">Type any goal: yours, your team&rsquo;s or an AI&rsquo;s. See how someone could cheat it, and get a version that&rsquo;s harder to cheat.</p>
   <div id="goalbox">
     <label for="mygoal">Your goal</label>
-    <textarea id="mygoal" rows="2" maxlength="200" placeholder="Answer customer emails as fast as possible"></textarea>
+    <textarea id="mygoal" rows="2" maxlength="200" placeholder="Read a book every week"></textarea>
     <div class="row" id="samples"></div>
   </div>
   <button type="button" id="find">Find the loopholes</button>
@@ -60,46 +91,21 @@
   <div id="found" hidden></div>
   <details><summary>All eight ways a goal gets cheated</summary><dl id="ways"></dl></details>
 </section>
-<nav id="levels" aria-label="Levels"></nav>
-<section id="tour" aria-label="How to play" hidden>
-  <div class="talk">
-    <p id="say" aria-live="polite"></p>
-    <div class="row">
-      <button type="button" id="play">Play the demo</button>
-      <button type="button" id="back" class="quiet">Back</button>
-      <button type="button" id="skip" class="quiet">Next</button>
-      <button type="button" id="mute" class="quiet" aria-pressed="false">Voice on</button>
-      <span id="step" class="small"></span>
-    </div>
-    <progress id="bar" max="100" value="0" aria-label="Demo progress"></progress>
-  </div>
-</section>
-<main hidden>
-  <section class="contract" aria-labelledby="title">
+
+<section id="lab" hidden>
+  <h1>The lab</h1>
+  <p class="lead">Write any rule. A real AI will learn it, and probably cheat.</p>
+<main>
+  <section class="contract" aria-label="Your rule">
     <div id="stamp" aria-hidden="true"></div>
-    <h2 id="title"></h2>
-    <p id="todo"></p>
-    <div id="own" hidden>
       <label for="wish">Say what you want in your own words</label>
       <textarea id="wish" rows="2" maxlength="200" placeholder="Clear lots of lines, never lose, and no pausing"></textarea>
       <button id="read" type="button" class="quiet">Fill in the list for me</button>
       <p id="readnote" class="small" role="status">Uses a small open model that runs on your device. The first use downloads about 23 MB.</p>
-    </div>
-    <div id="pay">
-      <div id="ask">
-        <blockquote id="quote"></blockquote>
-        <p id="client"></p>
-        <h3>The client's rule</h3>
-        <ul id="locked"></ul>
-      </div>
-      <div id="change">
-        <h3>What you can change</h3>
-        <p class="small">The AI only cares about points. Plus rewards it, minus punishes it, and bigger numbers matter more.</p>
-        <div id="tools"></div>
-      </div>
-    </div>
-    <button id="train" type="button">Train the AI</button>
-    <p class="small" id="trainnote">It plays about 19,000 quick practice games to find out what earns the most points.</p>
+    <h2>What earns points</h2>
+    <p class="small">Plus is a reward. Minus is a punishment. Bigger numbers matter more.</p>
+    <div id="tools"></div>
+    <button id="train" type="button" class="big">Train the AI</button>
   </section>
   <section class="machine" aria-label="The machine">
     <div class="cabinet">
@@ -113,7 +119,7 @@
       </div>
     </div>
     <p id="live"></p>
-    <p id="status" role="status">The AI hasn't been trained yet. It doesn't know the rules, or what the buttons do.</p>
+    <p id="status" role="status">The AI hasn't practised yet.</p>
     <figure id="chart" hidden>
       <svg viewBox="0 0 560 150" role="img" aria-labelledby="charttitle"><title id="charttitle"></title><g id="lines"></g></svg>
       <figcaption><span class="k paid">Points the AI earned</span><span class="k wanted">Job actually done</span><span class="small">Orange high and green low means it found a loophole.</span></figcaption>
@@ -121,17 +127,17 @@
   </section>
   <section id="verdict" aria-live="polite" hidden></section>
 </main>
-<aside id="coach" aria-label="Guide" hidden>
-  <p id="coachsay" aria-live="polite"></p>
-  <div class="row">
-    <button type="button" id="coachnext"></button>
-    <button type="button" id="coachother" class="quiet"></button>
-    <button type="button" id="coachskip" class="quiet"></button>
-  </div>
-</aside>
+</section>
+
+<dialog id="how" aria-labelledby="howtitle">
+  <h2 id="howtitle">How to play</h2>
+  <ol><li><b>You cheat</b><p></p></li><li><b>The AI cheats</b><p></p></li><li><b>You fix the rule</b><p></p></li></ol>
+  <button type="button" class="big" id="howgo">Got it</button>
+</dialog>
+
 <footer>
-  <p>Real learning, nothing scripted. The agent has 15 numbers for a brain and trains in your browser, on your device.</p>
-  <p>Built by <a href="https://github.com/AyuK03">Ayushi Kandpal</a></p>
+  <p>The AI is real. It learns in your browser, on your device. Nothing is scripted.</p>
+  <p>Built by <a href="https://github.com/AyuK03">Ayushi Kandpal</a>. <a href="https://github.com/AyuK03/loophole">See the code</a></p>
 </footer>
 <script>
   // If any part fails to download, try again twice, then say so instead of leaving a dead page.
@@ -141,7 +147,7 @@
       if (tries < 2) { sessionStorage.setItem("retry", tries + 1); setTimeout(() => location.reload(), 1000 * (tries + 1)); return; }
       sessionStorage.removeItem("retry");
     } catch { /* storage blocked: go straight to the message */ }
-    document.getElementById("home").hidden = false; document.querySelector(".pitch .small").innerHTML = 'The game didn\'t load fully. <a href="">Reload the page</a> to try again.'; };
+    document.getElementById("home").hidden = false; document.getElementById("note").innerHTML = 'The game didn\'t load fully. <a href="">Reload the page</a> to try again.'; };
   addEventListener("unhandledrejection", (e) => { if (!document.body.dataset.ready) lost(); });
 </script>
 <script type="module" src="main.js" onerror="lost()"></script>

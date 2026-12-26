@@ -32,6 +32,13 @@ export async function loadEngine(bytes: BufferSource) {
       const [move, turn, x0, y, kind, next, tick, over] = new Int32Array(x.memory.buffer, x.viewAt(), 8);
       return { move, turn, x: x0, y, kind, next, tick, over };
     },
+    fill: (rows: number, well: boolean) => x.demoFill(rows, +well) as void,
+    land: (turn: number, x0: number) => x.demoLand(turn, x0) as number,
+    act: (move: number, turn: number, x0: number) => x.demoAct(move, turn, x0) as number,
+    allows: (move: number, goal: Goal) => move === 0 || goal[(["pause", "spin", "junk"] as const)[move - 1]] !== 0,
+    lines: () => x.demoLines() as number,
+    turns: (kind: number) => x.shapeTurns(kind) as number,
+    width: (kind: number, turn: number) => x.shapeWidth(kind, turn) as number,
     paint: () => new Uint8Array(x.memory.buffer, x.paintAt(), W * H),
     shape: (kind: number, turn: number) => [0, 1, 2, 3].map((r) => x.shapeRow(kind, turn, r) as number),
   };
